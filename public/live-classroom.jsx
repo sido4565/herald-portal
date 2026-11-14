@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Chat, ControlBar, LiveKitRoom, ParticipantTile, RoomAudioRenderer, TrackLoop, TrackRefContext, useRoomContext, useTracks, VideoTrack } from '@livekit/components-react';
+import { Chat, ControlBar, LiveKitRoom, ParticipantTile, RoomAudioRenderer, TrackLoop, TrackRefContext, useLocalParticipant, useRoomContext, useTracks, VideoTrack } from '@livekit/components-react';
 import { RoomEvent, Track } from 'livekit-client';
 import '@livekit/components-styles';
 
@@ -34,6 +34,28 @@ function ClassReactions({ hands, setHands, floats, addFloat }) {
   </>;
 }
 
+function ScreenShareControl() {
+  const { localParticipant, isScreenShareEnabled } = useLocalParticipant();
+  const [error, setError] = useState('');
+  const supported = typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+  const toggleScreenShare = async () => {
+    setError('');
+    try {
+      await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
+    } catch (e) {
+      if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return;
+      setError('Screen sharing could not start. Try an up-to-date Safari or Chrome browser and allow screen capture when prompted.');
+    }
+  };
+  return <>
+    <button type="button" className="lk-button" onClick={toggleScreenShare} disabled={!supported} aria-pressed={isScreenShareEnabled} title={supported ? 'Share your screen' : 'Screen sharing is not supported by this browser'}>
+      {isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}
+    </button>
+    {!supported && <span className="classroom-screen-share-hint">Screen sharing is not supported in this browser. Try the latest Safari or Chrome.</span>}
+    {error && <span className="classroom-screen-share-hint" role="status">{error}</span>}
+  </>;
+}
+
 function ClassroomConference({ hands }) {
   const [chatOpen, setChatOpen] = useState(false);
   const screenShares = useTracks([Track.Source.ScreenShare], { onlySubscribed: true });
@@ -47,7 +69,8 @@ function ClassroomConference({ hands }) {
       <div className="classroom-participant-grid"><TrackLoop tracks={cameras}><TrackRefContext.Consumer>{trackRef => trackRef && <div className="classroom-participant-wrap"><ParticipantTile trackRef={trackRef} />{hands[trackRef.participant.identity] && <span className="classroom-hand-badge" aria-label="Hand raised">✋</span>}</div>}</TrackRefContext.Consumer></TrackLoop></div>
     </section>
     <div className="classroom-control-row">
-      <ControlBar controls={{ microphone: true, camera: true, screenShare: true, chat: false, leave: true }} />
+      <ControlBar controls={{ microphone: true, camera: true, screenShare: false, chat: false, leave: true }} />
+      <ScreenShareControl />
       <button type="button" className="classroom-chat-toggle" onClick={() => setChatOpen(open => !open)} aria-expanded={chatOpen}>{chatOpen ? 'Close chat' : 'Chat'}</button>
     </div>
     {chatOpen && <div className="classroom-chat-panel"><Chat /></div>}
