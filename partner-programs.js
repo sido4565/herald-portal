@@ -110,9 +110,9 @@ module.exports = [
     "id": "nita",
     "name": "NITA",
     "programs": [
-      "Computer Application Systems Course",
+      "AI Literacy & Digital Productivity Course",
       "Certificate in Graphic Design",
-      "Certificate in Programming & Web Design",
+      "Certificate in AI & Intelligent Systems",
       "Certificate in Pastry & Bakery",
       "Hairdressing & Beauty Therapy (Grade III)",
       "Hairdressing & Beauty Therapy (Grade II)",

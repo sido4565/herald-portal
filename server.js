@@ -850,7 +850,7 @@ app.get('/api/public/courses', async (req, res) => {
     { code: 'SC020', title: 'Personal Branding & LinkedIn Marketing', category: 'Short Courses' },
     { code: 'SC021', title: 'Cybersecurity Awareness for Businesses', category: 'Short Courses' },
     { code: 'SC022', title: 'Freelancing & Online Work Skills', category: 'Short Courses' },
-    { code: 'SC023', title: 'Digital Office & Computer Applications', category: 'Short Courses' },
+    { code: 'SC023', title: 'AI Literacy & Responsible Use', category: 'Short Courses' },
     { code: 'SC024', title: 'Leadership & Team Management', category: 'Short Courses' },
     { code: 'SC025', title: 'Business Communication & Professional Writing', category: 'Short Courses' },
     { code: 'BIZ101', title: 'Business Management Fundamentals', category: 'Certificate Courses' },
@@ -859,10 +859,10 @@ app.get('/api/public/courses', async (req, res) => {
     { code: 'ENT401', title: 'Entrepreneurship & Startup Building', category: 'Certificate Courses' },
     { code: 'LDR501', title: 'Leadership & Strategy (Certificate)', category: 'Certificate Courses' },
     { code: 'ELE101', title: 'Electrical Engineering Basics', category: 'Technical Courses' },
-    { code: 'WEB101', title: 'Web Development Fundamentals', category: 'Technical Courses' },
-    { code: 'DB201', title: 'Database Design & SQL', category: 'Technical Courses' },
-    { code: 'JS301', title: 'Advanced JavaScript', category: 'Technical Courses' },
-    { code: 'PY101', title: 'Python Programming', category: 'Technical Courses' },
+    { code: 'WEB101', title: 'AI Foundations & Intelligent Automation', category: 'Technical Courses' },
+    { code: 'DB201', title: 'Data Literacy & AI-Ready Information', category: 'Technical Courses' },
+    { code: 'JS301', title: 'Generative AI Tools & Workflow Design', category: 'Technical Courses' },
+    { code: 'PY101', title: 'Applied AI & Machine Learning Foundations', category: 'Technical Courses' },
     { code: 'NET210', title: 'Networking Essentials', category: 'Technical Courses' },
   ];
   const catalogTitles = new Set(catalog.map(c => c.title));

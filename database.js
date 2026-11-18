@@ -488,6 +488,26 @@ async function initSchema() {
       await client.execute({ sql: 'UPDATE courses SET duration_weeks = ? WHERE code = ?', args: [weeks, code] });
     }
   }
+  // Keep existing installations aligned with the AI-focused catalog while preserving duration_weeks.
+  for (const [code, title] of [
+    ['SC023', 'AI Literacy & Responsible Use'],
+    ['WEB101', 'AI Foundations & Intelligent Automation'],
+    ['DB201', 'Data Literacy & AI-Ready Information'],
+    ['JS301', 'Generative AI Tools & Workflow Design'],
+    ['PY101', 'Applied AI & Machine Learning Foundations'],
+  ]) {
+    await client.execute({ sql: 'UPDATE courses SET title = ? WHERE code = ?', args: [title, code] });
+  }
+  await client.execute({
+    sql: `UPDATE students SET course = CASE course
+      WHEN 'Digital Office & Computer Applications' THEN 'AI Literacy & Responsible Use'
+      WHEN 'Web Development Fundamentals' THEN 'AI Foundations & Intelligent Automation'
+      WHEN 'Database Design & SQL' THEN 'Data Literacy & AI-Ready Information'
+      WHEN 'Advanced JavaScript' THEN 'Generative AI Tools & Workflow Design'
+      WHEN 'Python Programming' THEN 'Applied AI & Machine Learning Foundations'
+      ELSE course END
+      WHERE course IN ('Digital Office & Computer Applications', 'Web Development Fundamentals', 'Database Design & SQL', 'Advanced JavaScript', 'Python Programming')`,
+  });
   const enrollmentColumns = await client.execute('PRAGMA table_info(enrollments)');
   if (!enrollmentColumns.rows.some(column => column.name === 'learning_mode')) {
     await client.execute("ALTER TABLE enrollments ADD COLUMN learning_mode TEXT NOT NULL DEFAULT 'classroom'");
@@ -548,7 +568,7 @@ async function seed() {
       ['SC020', 'Personal Branding & LinkedIn Marketing', 'Unassigned', '1-2 weeks', 'Short'],
       ['SC021', 'Cybersecurity Awareness for Businesses', 'Unassigned', '1-2 weeks', 'Short'],
       ['SC022', 'Freelancing & Online Work Skills', 'Unassigned', '2-6 weeks', 'Short'],
-      ['SC023', 'Digital Office & Computer Applications', 'Unassigned', '2-6 weeks', 'Short'],
+      ['SC023', 'AI Literacy & Responsible Use', 'Unassigned', '2-6 weeks', 'Short'],
       ['SC024', 'Leadership & Team Management', 'Unassigned', '2-6 weeks', 'Short'],
       ['SC025', 'Business Communication & Professional Writing', 'Unassigned', '2-6 weeks', 'Short'],
       // Certificate courses
@@ -559,10 +579,10 @@ async function seed() {
       ['LDR501', 'Leadership & Strategy (Certificate)', 'Dr. Otieno M.', '6 weeks', 'Certificate'],
       // Technical
       ['ELE101', 'Electrical Engineering Basics', 'Mr. Brian W.', '12 weeks', 'Technical'],
-      ['WEB101', 'Web Development Fundamentals', 'Mr. Herald K.', '10 weeks', 'Technical'],
-      ['DB201', 'Database Design & SQL', 'Ms. Amina T.', '8 weeks', 'Technical'],
-      ['JS301', 'Advanced JavaScript', 'Mr. Herald K.', '8 weeks', 'Technical'],
-      ['PY101', 'Python Programming', 'Dr. Otieno M.', '10 weeks', 'Technical'],
+      ['WEB101', 'AI Foundations & Intelligent Automation', 'Mr. Herald K.', '10 weeks', 'Technical'],
+      ['DB201', 'Data Literacy & AI-Ready Information', 'Ms. Amina T.', '8 weeks', 'Technical'],
+      ['JS301', 'Generative AI Tools & Workflow Design', 'Mr. Herald K.', '8 weeks', 'Technical'],
+      ['PY101', 'Applied AI & Machine Learning Foundations', 'Dr. Otieno M.', '10 weeks', 'Technical'],
       ['NET210', 'Networking Essentials', 'Mr. Brian W.', '8 weeks', 'Technical'],
     ];
     for (const c of courses) {
@@ -577,7 +597,7 @@ async function seed() {
     const hash = bcrypt.hashSync('password123', 10);
     await client.execute({
       sql: 'INSERT INTO students (reg_no, name, email, password, course) VALUES (?, ?, ?, ?, ?)',
-      args: ['STU001', 'Jane Doe', 'jane@herald.test', hash, 'Web Development Fundamentals'],
+      args: ['STU001', 'Jane Doe', 'jane@herald.test', hash, 'AI Foundations & Intelligent Automation'],
     });
 
     const sidRes = await client.execute({ sql: 'SELECT id FROM students WHERE reg_no = ?', args: ['STU001'] });

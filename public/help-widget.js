@@ -14,7 +14,7 @@
 
   const SUGGESTIONS = [
     'How much is KASNEB tuition?',
-    'How much is Python course?',
+    'How much is the AI foundations course?',
     'Which KNEC exams can I prepare for?',
     'How do I pay fees?',
     'Exam schedule',
@@ -218,7 +218,7 @@
     if (/\b(enrol|enroll|sign up)\b/.test(query)) {
       const courses = await portalGet('/api/courses');
       const course = courses.find(c => query.includes(String(c.title || '').toLowerCase()) || query.includes(String(c.code || '').toLowerCase()));
-      if (!course) return 'I could not identify the course. Tell me its course code or full title, for example “enroll in Python Programming”.';
+      if (!course) return 'I could not identify the course. Tell me its course code or full title, for example “enroll in Applied AI & Machine Learning Foundations”.';
       if (course.enrolled) return `You are already enrolled in ${course.code} — ${course.title}.`;
       pendingStudentAction = course;
       return `This will enroll you in ${course.code} — ${course.title}. Reply “confirm” to continue or “cancel” to stop.`;
