@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build:classroom": "esbuild public/live-classroom.jsx --bundle --minify --outfile=public/live-classroom-bundle.js --target=es2020",
+    "test:credential-verification": "node --test test/credential-verification.test.js",
     "test:live-classroom": "node --test test/live-classroom.test.js",
     "prestart": "npm run build:classroom",
     "start": "node server.js",
