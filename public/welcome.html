@@ -1568,7 +1568,7 @@ body.dark .contact-item-label { color: #94a3b8; }
     <li><a href="#materials">Books &amp; Materials</a></li>
     <li><a href="#logins">Logins</a></li>
     <li><a href="#partners">Partners</a></li>
-    <li><a href="#jobs">Jobs</a></li>
+    <li><a href="#careers">Careers</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 
@@ -1594,7 +1594,7 @@ body.dark .contact-item-label { color: #94a3b8; }
     <li><a href="#materials"><span>04</span>Books &amp; Materials</a></li>
     <li><a href="#logins"><span>05</span>Logins</a></li>
     <li><a href="#partners"><span>06</span>Partners</a></li>
-    <li><a href="#jobs"><span>07</span>Jobs</a></li>
+    <li><a href="#careers"><span>07</span>Careers</a></li>
     <li><a href="#contact"><span>08</span>Contact</a></li>
   </ul>
   <div class="mobile-menu-cta">
@@ -1721,17 +1721,16 @@ body.dark .contact-item-label { color: #94a3b8; }
 </section>
 
 <!-- Contact -->
-<section class="section" id="jobs">
+<section class="section" id="careers">
   <div class="section-head">
     <span class="section-label">Join Our Team</span>
     <h2>Career Opportunities</h2>
-    <p>Explore current lecturer vacancies and other opportunities at Herald Trainer and Consultant.</p>
+    <p>Explore career paths across teaching, administration, finance, technology, and student support at Herald Trainer and Consultant.</p>
   </div>
-  <div class="jobs-grid" id="publicJobsGrid" aria-live="polite"><p class="materials-empty">Loading opportunities…</p></div>
-  <div class="lecturer-apply-note" id="lecturerApplyNote" hidden><span>Interested in teaching with Herald?</span><a href="#lecturerApplication">Apply to teach →</a></div>
-  <div class="lecturer-application" id="lecturerApplication" hidden>
-    <h3>Lecturer Application</h3>
-    <iframe class="lecturer-application-frame" id="lecturerApplicationFrame" data-src="lecturer-register.html" title="Original lecturer application form"></iframe>
+  <div class="jobs-grid" id="publicCareersGrid" aria-live="polite"></div>
+  <div class="lecturer-application" id="careerApplication" hidden>
+    <h3 id="careerApplicationTitle">Career Application</h3>
+    <iframe class="lecturer-application-frame" id="careerApplicationFrame" title="Herald career application form"></iframe>
   </div>
 </section>
 
@@ -2421,44 +2420,42 @@ let guestMaterialPurchases = new Map();
 let signedInStudent = false;
 const materialEscape = value => { const el = document.createElement('span'); el.textContent = value ?? ''; return el.innerHTML; };
 
-async function loadPublicJobs() {
-  const grid = document.getElementById('publicJobsGrid');
-  const lecturerApplyNote = document.getElementById('lecturerApplyNote');
-  const lecturerApplication = document.getElementById('lecturerApplication');
-  const lecturerApplicationFrame = document.getElementById('lecturerApplicationFrame');
-  if (!grid) return;
-  try {
-    const response = await fetch('/api/public/jobs');
-    if (!response.ok) throw new Error('Could not load job listings.');
-    const jobs = await response.json();
-    const lecturerVacancyOpen = jobs.some(job => /lectur/i.test(`${job.category || ''} ${job.title || ''}`));
-    if (lecturerApplyNote) lecturerApplyNote.hidden = !lecturerVacancyOpen;
-    if (lecturerApplication) lecturerApplication.hidden = !lecturerVacancyOpen;
-    if (lecturerVacancyOpen && lecturerApplicationFrame && !lecturerApplicationFrame.hasAttribute('src')) {
-      lecturerApplicationFrame.src = lecturerApplicationFrame.dataset.src;
-    }
-    grid.innerHTML = jobs.length ? jobs.map(job => {
-      const isLecturerJob = /lectur/i.test(`${job.category || ''} ${job.title || ''}`);
-      return `
-        <article class="job-card">
-          <span class="job-category">${materialEscape(job.category)}</span>
-          <h3>${materialEscape(job.title)}</h3>
-          <div class="job-meta">${[job.location, job.employment_type, job.closing_date ? `Apply by ${job.closing_date}` : ''].filter(Boolean).map(materialEscape).join(' · ')}</div>
-          <p>${materialEscape(job.description)}</p>
-          ${job.requirements ? `<p style="margin-top:12px"><strong>Requirements</strong><br>${materialEscape(job.requirements)}</p>` : ''}
-          ${isLecturerJob
-            ? '<a class="job-apply" href="#lecturerApplication">Apply to teach</a>'
-            : `<a class="job-apply" href="mailto:${encodeURIComponent(job.application_email)}?subject=${encodeURIComponent(`Application: ${job.title}`)}">Apply by email</a>`}
-        </article>`;
-    }).join('') : '<p class="materials-empty">There are no open positions right now. Please check back soon.</p>';
-  } catch (error) {
-    if (lecturerApplyNote) lecturerApplyNote.hidden = true;
-    if (lecturerApplication) lecturerApplication.hidden = true;
-    grid.innerHTML = '<p class="materials-empty">Job listings are temporarily unavailable.</p>';
-    console.error(error);
-  }
-}
-loadPublicJobs();
+const heraldCareers = [
+  ['Teaching & Learning', 'Lecturers and Trainers', 'Deliver professional training, facilitate classes, and support learners.'],
+  ['Administration', 'Administrative Officers', 'Coordinate office operations, records, communications, and daily support.'],
+  ['Finance', 'Accountants and Finance Officers', 'Manage bookkeeping, budgets, payments, payroll, and financial reporting.'],
+  ['Technology', 'IT Support and Systems Officers', 'Support Herald’s systems, users, networks, devices, and digital services.'],
+  ['Technology', 'Software and Web Developers', 'Build and maintain the digital tools and online learning experience.'],
+  ['Student Support', 'Student Services and Admissions Officers', 'Guide prospective and current learners through admissions and support.'],
+  ['Marketing', 'Marketing and Communications Officers', 'Promote Herald’s programmes and create clear communications for learners.'],
+  ['Sales & Partnerships', 'Business Development Officers', 'Build client relationships and grow training and partnership opportunities.'],
+  ['People & Operations', 'Human Resources and Operations Officers', 'Support recruitment, staff operations, policy, and organisational coordination.'],
+  ['Learning Resources', 'Instructional Designers and Content Developers', 'Create course materials, assessments, and engaging learning resources.'],
+  ['Customer Support', 'Client and Learner Support Officers', 'Respond to enquiries and help clients and learners use Herald services.'],
+  ['Quality & Research', 'Monitoring, Evaluation and Research Officers', 'Track programme outcomes and support evidence-based improvements.'],
+];
+const careersGrid = document.getElementById('publicCareersGrid');
+if (careersGrid) careersGrid.innerHTML = heraldCareers.map(([category, title, description]) => `
+  <article class="job-card">
+    <span class="job-category">${materialEscape(category)}</span>
+    <h3>${materialEscape(title)}</h3>
+    <p>${materialEscape(description)}</p>
+    <button class="job-apply career-apply" type="button" data-career="${materialEscape(title)}" data-department="${materialEscape(category)}" data-description="${materialEscape(description)}">Apply for this career</button>
+  </article>`).join('');
+
+careersGrid?.addEventListener('click', event => {
+  const button = event.target.closest('.career-apply');
+  if (!button) return;
+  const career = button.dataset.career;
+  const department = button.dataset.department;
+  const description = button.dataset.description;
+  const section = document.getElementById('careerApplication');
+  const frame = document.getElementById('careerApplicationFrame');
+  document.getElementById('careerApplicationTitle').textContent = `Apply: ${career}`;
+  section.hidden = false;
+  frame.src = `lecturer-register.html?career=${encodeURIComponent(career)}&department=${encodeURIComponent(department)}&description=${encodeURIComponent(description)}&embedded=1`;
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 async function loadPublicMaterials() {
   try {

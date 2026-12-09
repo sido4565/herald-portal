@@ -457,7 +457,7 @@
       // First-time greeting
       const greeting = {
         role: 'bot',
-      text: "Hi! 👋 I’m Herald Help. Ask portal questions, speak using the microphone, or ask me to check your timetable, assignments, fees, results, attendance, materials, live classes, and exams. Students can also request course enrollment. Admins can create and publish announcements or jobs, and admins or lecturers can generate five-question CAT drafts from Assignments by naming the topics. Review and publish each CAT from Exams when it is ready.",
+      text: "Hi! 👋 I’m Herald Help. Ask portal questions, speak using the microphone, or ask me to check your timetable, assignments, fees, results, attendance, materials, live classes, and exams. Students can also request course enrollment. Admins can create and publish announcements or career opportunities, and admins or lecturers can generate five-question CAT drafts from Assignments by naming the topics. Review and publish each CAT from Exams when it is ready.",
         source: 'faq',
       };
       messages.push(greeting);

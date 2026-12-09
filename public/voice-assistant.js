@@ -36,14 +36,14 @@
     const formAction=/\b(add|new|create|post|publish|upload|schedule|take|record|enter)\b/.test(normalized);
     const attendanceAction=panel==='attendance'&&/\b(present|absent|late)\b/.test(normalized);
     if(!formAction&&!attendanceAction){
-      say('Assistant',`I opened ${area}. To make a change, say “create ${area}” or “publish a ${area==='jobs'?'job':'new announcement'}”.`);window.heraldVoiceTaskActive=false;return true;
+      say('Assistant',`I opened ${area}. To make a change, say “create ${area}” or “publish a ${area==='jobs'?'career opportunity':'new announcement'}”.`);window.heraldVoiceTaskActive=false;return true;
     }
     document.querySelector(button)?.click();
     waitForAdminForm(area,text);
     return true;
   }
   async function waitForAdminForm(area,command){const expected=modalTitles[area];for(let i=0;i<60;i++){if(area==='attendance'&&document.querySelector('#attForm')){beginAttendanceVoice(command);return;}if(expected&&document.querySelector('#modalTitle')?.textContent.trim()===expected&&document.querySelector('#modalForm')?.elements.length){beginModalVoice(command,area);return;}await new Promise(resolve=>setTimeout(resolve,100));}say('Assistant','The requested form did not open. Please open it in the dashboard and try again.');window.heraldVoiceTaskActive=false;}
-  const modalTitles={students:'Add Student',lecturers:'Add Lecturer',courses:'Add Course',announcements:'New Announcement',jobs:'Post a Job',results:'Add Result',fees:'Add Fee Record',timetable:'Add Timetable Slot',assignments:'New Assignment','live classes':'Schedule Live Class'};
+  const modalTitles={students:'Add Student',lecturers:'Add Lecturer',courses:'Add Course',announcements:'New Announcement',jobs:'Add Career',results:'Add Result',fees:'Add Fee Record',timetable:'Add Timetable Slot',assignments:'New Assignment','live classes':'Schedule Live Class'};
   function fieldLabel(field){return field.labels?.[0]?.textContent||field.previousElementSibling?.tagName==='LABEL'&&field.previousElementSibling.textContent||field.name.replace(/_/g,' ');}
   function beginModalVoice(command,area){
     const form=document.querySelector('#modalForm');
@@ -137,7 +137,7 @@
         await askClassField();return;
       }
       window.heraldVoiceTaskActive=false;
-      say('Assistant',role==='admin'?'Say “open students”, “create a course”, “publish an announcement”, “publish a job”, or “open exams”.':'Try “schedule a live class” or “mark [course] attendance present”.');
+      say('Assistant',role==='admin'?'Say “open students”, “create a course”, “publish an announcement”, “publish a career opportunity”, or “open exams”.':'Try “schedule a live class” or “mark [course] attendance present”.');
     }catch(e){window.heraldVoiceTaskActive=false;say('Assistant',e.message);}
   }
   window.addEventListener('herald-help-command', event => { process(String(event.detail || '')); });

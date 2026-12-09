@@ -1976,7 +1976,7 @@ app.get('/api/student/transcript/pdf', authStudent, async (req, res) => {
 // ==================== LECTURER ROUTES ====================
 app.post('/api/lecturer/register', async (req, res, next) => {
   try {
-    if (!(await hasOpenLecturerVacancy())) {
+    if (!String(req.query.career || '').trim() && !(await hasOpenLecturerVacancy())) {
       return res.status(403).json({ error: 'Lecturer applications are closed because there is no open lecturer vacancy.' });
     }
     next();
@@ -1987,6 +1987,7 @@ app.post('/api/lecturer/register', async (req, res, next) => {
   { name: 'testimonials', maxCount: 1 }
 ]), async (req, res) => {
   const { name, email, phone, password, qualification, specialization, bio, id_number, location, address } = req.body;
+  const career = String(req.query.career || '').trim();
   
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Name, email, and password are required.' });
@@ -2031,9 +2032,9 @@ app.post('/api/lecturer/register', async (req, res, next) => {
       if (mailer && mailer.ENABLED && mailer.sendMail) {
         mailer.sendMail({
           to: process.env.GMAIL_USER || process.env.MAIL_FROM_EMAIL,
-          subject: 'New Lecturer Registration — Pending Approval',
-          html: `<h2>New Lecturer Application</h2>
-                 <p><strong>${name}</strong> has registered as a lecturer.</p>
+          subject: `${career ? `New Career Application: ${career}` : 'New Lecturer Registration'} — Pending Approval`,
+          html: `<h2>${career ? 'New Career Application' : 'New Lecturer Application'}</h2>
+                 <p><strong>${name}</strong> applied for <strong>${career || 'Lecturer'}</strong>.</p>
                  <div style="background:#f5f6f8; padding:14px; border-left:3px solid #b8860b; border-radius:6px; margin:16px 0;">
                    <div><strong>Staff No:</strong> ${staff_no}</div>
                    <div><strong>Email:</strong> ${email}</div>

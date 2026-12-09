@@ -95,10 +95,16 @@
     <div id="formView" style="display:none;">
       <div class="head">
         <img src="images/herald-logo.png" alt="Herald" />
-        <h1>Lecturer Registration</h1>
-        <p>Join the Herald teaching team</p>
+        <h1 id="applicationHeading">Career Application</h1>
+        <p id="applicationSubheading">Apply to join the Herald team</p>
       </div>
       <div class="body">
+        <div id="careerDetails" class="staff-box" hidden>
+          <div class="staff-lbl">Career you are applying for</div>
+          <div id="careerDetailTitle" style="font-weight:800;color:#0b1a33;margin-top:6px;"></div>
+          <div id="careerDetailDepartment" style="font-size:13px;color:#475569;margin-top:4px;"></div>
+          <p id="careerDetailDescription" style="font-size:13px;color:#475569;line-height:1.55;margin:8px 0 0;"></p>
+        </div>
         <form id="lecturerRegForm" enctype="multipart/form-data">
           <div class="form-group">
             <label for="name">Full Name</label>
@@ -138,14 +144,14 @@
               <input id="qualification" name="qualification" placeholder="e.g. MBA, BSc" />
             </div>
             <div class="form-group">
-              <label for="specialization">Specialization</label>
-              <input id="specialization" name="specialization" placeholder="e.g. Marketing, Finance" />
+              <label for="specialization">Relevant professional field or specialization</label>
+              <input id="specialization" name="specialization" placeholder="e.g. Marketing, Finance, IT support" />
             </div>
           </div>
 
           <div class="form-group">
             <label for="bio">Short Bio</label>
-            <textarea id="bio" name="bio" placeholder="Tell us about your teaching experience..."></textarea>
+            <textarea id="bio" name="bio" placeholder="Describe your relevant experience and qualifications..."></textarea>
           </div>
 
                     <div class="form-group">
@@ -215,22 +221,39 @@
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('formMsg');
 
+      const requestedCareer = new URLSearchParams(window.location.search).get('career') || '';
+      if (requestedCareer) {
+        document.getElementById('applicationHeading').textContent = `Apply: ${requestedCareer}`;
+        document.getElementById('applicationSubheading').textContent = 'Your application will be reviewed for the career shown below.';
+        document.getElementById('submitBtn').textContent = 'Submit Application';
+        document.getElementById('careerDetails').hidden = false;
+        document.getElementById('careerDetailTitle').textContent = requestedCareer;
+        document.getElementById('careerDetailDepartment').textContent = new URLSearchParams(window.location.search).get('department') || '';
+        document.getElementById('careerDetailDescription').textContent = new URLSearchParams(window.location.search).get('description') || '';
+        document.querySelector('label[for="bio"]').textContent = 'Relevant experience and profile';
+      }
+
       fetch('/api/public/jobs')
         .then(response => {
           if (!response.ok) throw new Error('Vacancies could not be checked.');
           return response.json();
         })
         .then(jobs => {
-          const vacancyOpen = jobs.some(job => /lectur/i.test(`${job.category || ''} ${job.title || ''}`));
+          const vacancyOpen = Boolean(requestedCareer) || jobs.some(job => /lectur/i.test(`${job.category || ''} ${job.title || ''}`));
           if (vacancyOpen) {
             formView.style.display = '';
             applicationGate.style.display = 'none';
           } else {
-            applicationGate.innerHTML = '<h2>No lecturer vacancies are open</h2><p>We are not accepting lecturer applications right now. Please check the <a href="welcome.html?view=jobs#jobs">Jobs section</a> again later.</p>';
+            applicationGate.innerHTML = '<h2>No lecturer vacancies are open</h2><p>We are not accepting lecturer applications right now. Please check the <a href="welcome.html#careers">Careers section</a> again later.</p>';
           }
         })
         .catch(() => {
-          applicationGate.innerHTML = '<h2>Vacancies unavailable</h2><p>We could not check current lecturer vacancies. Please try again later or return to the <a href="welcome.html">Herald website</a>.</p>';
+          if (requestedCareer) {
+            formView.style.display = '';
+            applicationGate.style.display = 'none';
+          } else {
+            applicationGate.innerHTML = '<h2>Vacancies unavailable</h2><p>We could not check current lecturer vacancies. Please try again later or return to the <a href="welcome.html">Herald website</a>.</p>';
+          }
         });
 
       if (!form) {
@@ -257,8 +280,13 @@
           formData.append('email', getVal('email'));
           formData.append('phone', getVal('phone'));
           formData.append('qualification', getVal('qualification'));
-          formData.append('specialization', getVal('specialization'));
-          formData.append('bio', getVal('bio'));
+          const selectedCareer = new URLSearchParams(window.location.search).get('career');
+          const applicantSpecialization = getVal('specialization');
+          formData.append('specialization', selectedCareer
+            ? `${selectedCareer}${applicantSpecialization ? ` — ${applicantSpecialization}` : ''}`
+            : applicantSpecialization);
+          const applicantBio = getVal('bio');
+          formData.append('bio', selectedCareer ? `Career applied for: ${selectedCareer}${applicantBio ? `\n\n${applicantBio}` : ''}` : applicantBio);
           formData.append('password', getVal('password'));
           
           // NEW FIELDS
@@ -277,7 +305,7 @@
 
           console.log("📦 FormData built. Sending to /api/lecturer/register...");
 
-          const res = await fetch('/api/lecturer/register', {
+          const res = await fetch(`/api/lecturer/register${selectedCareer ? `?career=${encodeURIComponent(selectedCareer)}` : ''}`, {
             method: 'POST',
             body: formData,
             credentials: 'same-origin'

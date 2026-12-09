@@ -191,6 +191,7 @@ if ($('#adminName')) {
           <strong>${esc(l.name)}</strong><br>
           <span style="font-size:11px; color:var(--muted);">ID: ${esc(l.id_number || '—')}</span>
         </td>
+        <td>${esc(l.specialization || 'Lecturer application')}</td>
         <td>
           ${esc(l.email)}<br>
           <span style="font-size:11px; color:var(--muted);">${esc(l.phone || '—')}</span>
@@ -210,7 +211,7 @@ if ($('#adminName')) {
           <button class="btn-xs danger" data-act="reject-lect" data-id="${l.id}" type="button">Reject</button>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="7" class="empty">No pending applications.</td></tr>';
+    `).join('') || '<tr><td colspan="8" class="empty">No pending applications.</td></tr>';
 
     $('#lecturersTable tbody').innerHTML = all.map(l => `
       <tr>
@@ -1321,19 +1322,18 @@ async function openBulkAssignModal() {
           <button class="btn-xs" data-act="edit-job" data-id="${job.id}" type="button">Edit</button>
           <button class="btn-xs danger" data-act="del-job" data-id="${job.id}" type="button">Delete</button>
         </div>
-      </div>`).join('') || '<p class="empty">No job listings yet.</p>';
+      </div>`).join('') || '<p class="empty">No career opportunities yet.</p>';
     wireTableActions(wrap);
   }
 
   function jobFields(job = {}) {
     return [
-      { name: 'title', label: 'Job title', value: job.title, required: true },
-      { name: 'category', label: 'Category (e.g. Lecturer, Administration, Other)', value: job.category || 'Other', required: true },
+      { name: 'title', label: 'Career title', value: job.title, required: true },
+      { name: 'category', label: 'Department (e.g. Teaching, Administration, Finance, IT)', value: job.category || 'Other', required: true },
       { name: 'location', label: 'Location', value: job.location },
       { name: 'employment_type', label: 'Employment type (e.g. Full-time, Part-time, Contract)', value: job.employment_type },
-      { name: 'description', label: 'Job description', type: 'textarea', value: job.description, required: true },
+      { name: 'description', label: 'Career description', type: 'textarea', value: job.description, required: true },
       { name: 'requirements', label: 'Requirements', type: 'textarea', value: job.requirements },
-      { name: 'application_email', label: 'Application email', type: 'email', value: job.application_email || 'info@heraldtrainer.co.ke', required: true },
       { name: 'closing_date', label: 'Closing date', type: 'date', value: job.closing_date },
       { name: 'is_published', label: 'Visibility', type: 'select', value: job.is_published ?? 1,
         options: [{ value: 1, label: 'Published on website' }, { value: 0, label: 'Draft (hidden)' }] },
@@ -1341,7 +1341,7 @@ async function openBulkAssignModal() {
   }
 
   function openJobModal(job = null) {
-    openModal(job ? 'Edit Job Listing' : 'Post a Job', jobFields(job || {}), async data => {
+    openModal(job ? 'Edit Career' : 'Add Career', jobFields(job || {}), async data => {
       data.is_published = Number(data.is_published);
       await api(job ? `/api/admin/jobs/${job.id}` : '/api/admin/jobs', {
         method: job ? 'PUT' : 'POST', body: data,
@@ -1357,10 +1357,10 @@ async function openBulkAssignModal() {
   }
 
   async function delJob(id) {
-    if (!confirm('Delete this job listing?')) return;
+    if (!confirm('Delete this career opportunity?')) return;
     await api(`/api/admin/jobs/${id}`, { method: 'DELETE' });
     await loadJobs();
-    toast('Job listing deleted.');
+    toast('Career opportunity deleted.');
   }
 
   // ---------------- Results ----------------
