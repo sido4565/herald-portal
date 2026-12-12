@@ -745,3 +745,76 @@ section { padding: 80px 24px; }
   .reveal { opacity: 1; transform: none; transition: none; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* ===================================================================
+   HERALD MODERN PUBLIC EXPERIENCE
+   =================================================================== */
+:root {
+  --navy-900: #0A1730;
+  --navy-800: #163358;
+  --navy-700: #163358;
+  --navy-600: #244a78;
+  --gold-500: #C8952A;
+  --gold-400: #d8a43d;
+  --gold-300: #efd18a;
+  --bg: #FFFFFF;
+  --bg-alt: #F5F7FB;
+  --text: #182438;
+  --text-soft: #40516a;
+  --muted: #64748B;
+  --border: #E5EAF1;
+  --shadow-sm: 0 5px 18px rgba(10,23,48,.06);
+  --shadow-md: 0 12px 30px rgba(10,23,48,.09);
+  --shadow-lg: 0 24px 70px rgba(10,23,48,.16);
+  --radius: 10px;
+  --radius-lg: 18px;
+}
+
+body { color: var(--text); background: var(--bg); }
+.site-header { background: rgba(255,255,255,.92); border-bottom-color: var(--border); box-shadow: 0 2px 18px rgba(10,23,48,.05); }
+.header-inner { max-width: 1280px; padding: 14px 28px; }
+.brand-logo { height: 48px; }
+.nav-links { gap: 24px; }
+.nav-links a { color: var(--text-soft); font-weight: 600; }
+.nav-links a:hover, .nav-links a.active { color: var(--navy-700); }
+.nav-actions { gap: 8px; }
+.btn { border-radius: 9px; padding: 11px 19px; font-weight: 700; }
+.btn-primary { background: var(--navy-700); box-shadow: 0 5px 14px rgba(22,51,88,.14); }
+.btn-primary:hover { background: var(--gold-500); color: var(--text); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(200,149,42,.22); }
+.btn-outline { border-color: var(--navy-700); color: var(--navy-700); }
+.btn-outline:hover { background: var(--navy-700); color: #fff; }
+.btn-gold { background: var(--gold-500); color: #182438; }
+.btn-gold:hover { background: var(--gold-400); color: #182438; transform: translateY(-1px); }
+.hero, .page-banner { background-image: linear-gradient(135deg, rgba(10,23,48,.93), rgba(22,51,88,.8)), url('images/hero-login.jpg'); }
+.hero { padding: 122px 24px 110px; }
+.hero::after { height: 5px; background: var(--gold-500); }
+.hero h1 { letter-spacing: -.045em; }
+.hero-tagline { color: var(--gold-300); border-color: rgba(239,209,138,.55); background: rgba(200,149,42,.14); }
+.page-banner { padding: 82px 24px 62px; }
+section { padding: 82px 24px; }
+section:nth-of-type(even) { background: var(--bg-alt); }
+.container { max-width: 1280px; }
+.section-heading h2 { color: var(--navy-700); letter-spacing: -.04em; }
+.section-heading p { color: var(--muted); }
+.feature-card, .service-card, .course-card, .contact-card, .why-card, .job-card, .material-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.feature-card:hover, .service-card:hover, .course-card:hover, .contact-card:hover, .why-card:hover, .job-card:hover, .material-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200,149,42,.48);
+  box-shadow: var(--shadow-md);
+}
+.footer { background: var(--navy-900); border-top: 4px solid var(--gold-500); }
+.footer a:hover { color: var(--gold-300); }
+input, select, textarea { border-radius: 9px !important; border-color: var(--border) !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--gold-500) !important; box-shadow: 0 0 0 4px rgba(200,149,42,.14) !important; outline: none; }
+
+@media (max-width: 900px) {
+  .header-inner { padding: 12px 18px; }
+  .hero { padding: 94px 20px 80px; }
+  section { padding: 64px 20px; }
+}
