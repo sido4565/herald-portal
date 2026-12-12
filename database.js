@@ -454,6 +454,12 @@ async function initSchema() {
   ]) {
     if (!studentColumns.rows.some(column => column.name === name)) await client.execute(`ALTER TABLE students ADD COLUMN ${name} ${definition}`);
   }
+  const lecturerColumns = await client.execute('PRAGMA table_info(lecturers)');
+  for (const [name, definition] of [['id_number', 'TEXT'], ['location', 'TEXT'], ['address', 'TEXT']]) {
+    if (!lecturerColumns.rows.some(column => column.name === name)) {
+      await client.execute(`ALTER TABLE lecturers ADD COLUMN ${name} ${definition}`);
+    }
+  }
   const studentCredentialColumns = await client.execute('PRAGMA table_info(student_credentials)');
   for (const [name, definition] of [['course_completed','INTEGER NOT NULL DEFAULT 0'],['fees_completed','INTEGER NOT NULL DEFAULT 0'],['partner_university',"TEXT NOT NULL DEFAULT ''"]]) {
     if (!studentCredentialColumns.rows.some(column => column.name === name)) await client.execute(`ALTER TABLE student_credentials ADD COLUMN ${name} ${definition}`);

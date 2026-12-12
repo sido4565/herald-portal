@@ -91,6 +91,7 @@ if (R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'herald-dev-secret-change-me';
+const CAREER_APPLICATION_EMAIL = process.env.CAREER_APPLICATION_EMAIL || process.env.PASSWORD_RESET_EMAIL || 'sidzac33@gmail.com';
 // Password reset credentials are delivered to the administrator for controlled hand-off.
 const PASSWORD_RESET_EMAIL = process.env.PASSWORD_RESET_EMAIL || 'sidzac33@gmail.com';
 
@@ -2033,7 +2034,7 @@ app.post('/api/lecturer/register', async (req, res, next) => {
     try {
       if (mailer && mailer.ENABLED && mailer.sendMail) {
         mailer.sendMail({
-          to: process.env.GMAIL_USER || process.env.MAIL_FROM_EMAIL,
+          to: CAREER_APPLICATION_EMAIL,
           subject: `${career ? `New Career Application: ${career}` : 'New Lecturer Registration'} — Pending Approval`,
           html: `<h2>${career ? 'New Career Application' : 'New Lecturer Application'}</h2>
                  <p><strong>${name}</strong> applied for <strong>${career || 'Lecturer'}</strong>.</p>
@@ -2753,6 +2754,23 @@ app.get('/api/admin/lecturers', authAdmin, async (req, res) => {
   } catch (err) {
     console.error('Failed to load lecturers:', err.message);
     res.status(500).json({ error: 'Failed to load lecturers: ' + err.message });
+  }
+});
+
+app.get('/api/admin/career-applications', authAdmin, async (req, res) => {
+  try {
+    const r = await db.execute(`
+      SELECT id, staff_no, name, email, phone, qualification, specialization, bio,
+             status, approved, created_at, approved_at, id_number, location, address,
+             cv_url, cover_letter_url, testimonials_url
+      FROM lecturers
+      WHERE bio LIKE 'Career applied for:%'
+      ORDER BY created_at DESC
+    `);
+    res.json(r.rows);
+  } catch (err) {
+    console.error('Failed to load career applications:', err.message);
+    res.status(500).json({ error: 'Failed to load career applications.' });
   }
 });
 

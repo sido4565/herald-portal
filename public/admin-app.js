@@ -1336,6 +1336,59 @@ async function openBulkAssignModal() {
         </div>
       </div>`).join('') || '<p class="empty">No career opportunities yet.</p>';
     wireTableActions(wrap);
+    await loadCareerApplications();
+  }
+
+  async function loadCareerApplications() {
+    const applications = await api('/api/admin/career-applications');
+    const tbody = $('#careerApplicationsTable tbody');
+    const careerName = application => {
+      const match = String(application.bio || '').match(/^Career applied for:\s*(.*?)(?:\n|$)/i);
+      return match?.[1] || application.specialization || 'Career application';
+    };
+    tbody.innerHTML = applications.map(application => `
+      <tr>
+        <td><strong>${esc(application.name)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(application.staff_no)}</span></td>
+        <td>${esc(careerName(application))}</td>
+        <td>${esc(application.email)}<br><span style="font-size:11px;color:var(--muted);">${esc(application.phone || '—')}</span></td>
+        <td><details><summary class="btn-xs" style="display:inline-block;cursor:pointer;">View details</summary>
+          <div style="min-width:220px;padding:10px 0;font-size:12px;line-height:1.55;">
+            <div><strong>ID / Passport:</strong> ${esc(application.id_number || '—')}</div>
+            <div><strong>Location:</strong> ${esc(application.location || '—')}</div>
+            <div><strong>Address:</strong> ${esc(application.address || '—')}</div>
+            <div><strong>Qualification:</strong> ${esc(application.qualification || '—')}</div>
+            <div><strong>Specialization:</strong> ${esc(application.specialization || '—')}</div>
+            <div><strong>Bio:</strong> ${esc(String(application.bio || '').replace(/^Career applied for:.*?(?:\n\n|$)/i, '').trim() || '—')}</div>
+          </div>
+        </details></td>
+        <td>
+          ${application.cv_url ? `<a href="${esc(application.cv_url)}" target="_blank" rel="noopener" class="btn-xs" style="margin-right:4px;text-decoration:none;">CV</a>` : ''}
+          ${application.cover_letter_url ? `<a href="${esc(application.cover_letter_url)}" target="_blank" rel="noopener" class="btn-xs" style="margin-right:4px;text-decoration:none;">Cover</a>` : ''}
+          ${application.testimonials_url ? `<a href="${esc(application.testimonials_url)}" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;">Docs</a>` : ''}
+          ${(!application.cv_url && !application.cover_letter_url && !application.testimonials_url) ? '<span style="color:var(--muted);font-size:12px;">None</span>' : ''}
+        </td>
+        <td><span class="pill ${application.status === 'active' ? 'pill-green' : application.status === 'rejected' ? 'pill-red' : 'pill-amber'}">${esc(application.status || 'pending')}</span></td>
+        <td>
+          ${application.status !== 'active' ? `<button class="btn-xs" data-career-act="approve" data-id="${application.id}" type="button">Approve</button>` : ''}
+          ${application.status !== 'rejected' ? `<button class="btn-xs danger" data-career-act="reject" data-id="${application.id}" type="button">Reject</button>` : ''}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" class="empty">No career applications yet.</td></tr>';
+    tbody.onclick = async event => {
+      const button = event.target.closest('button[data-career-act]');
+      if (!button) return;
+      const action = button.dataset.careerAct;
+      if (action === 'reject' && !confirm('Reject this career application?')) return;
+      button.disabled = true;
+      try {
+        await api(`/api/admin/lecturers/${button.dataset.id}/${action === 'approve' ? 'approve' : 'reject'}`, { method: 'POST' });
+        toast(action === 'approve' ? 'Career application approved.' : 'Career application rejected.');
+        await loadCareerApplications();
+      } catch (err) {
+        button.disabled = false;
+        toast(err.message, 'error');
+      }
+    };
   }
 
   function jobFields(job = {}) {
