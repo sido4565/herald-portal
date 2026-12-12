@@ -27,6 +27,7 @@
     <div class="user-box">
       <span id="adminName">…</span>
       <span class="role-badge" id="adminRole"></span>
+      <button class="btn-ghost" id="adminSecurityBtn" type="button">Security</button>
       <button class="theme-toggle" id="themeToggle" title="Toggle theme" type="button">Theme</button>
       <button id="adminLogoutBtn" class="btn-ghost" type="button">Sign Out</button>
     </div>
@@ -133,7 +134,7 @@
 
     <section class="admin-panel" id="panel-password-resets">
       <div class="panel-head"><h2>Pending Password Reset Requests</h2></div>
-      <p style="color:var(--muted);margin-top:-8px;">Approving a request creates a temporary password and emails it to the account’s registered address.</p>
+      <p style="color:var(--muted);margin-top:-8px;">Approving a request creates a temporary password and emails it to the configured administrator reset address.</p>
       <div class="table-wrap">
         <table id="passwordResetRequestsTable">
           <thead><tr><th>Account</th><th>Name</th><th>Email</th><th>Requested</th><th>Actions</th></tr></thead>

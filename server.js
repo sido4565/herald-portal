@@ -91,6 +91,8 @@ if (R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'herald-dev-secret-change-me';
+// Password reset credentials are delivered to the administrator for controlled hand-off.
+const PASSWORD_RESET_EMAIL = process.env.PASSWORD_RESET_EMAIL || 'sidzac33@gmail.com';
 
 app.use(express.json());
 app.use(cookieParser());
@@ -2143,6 +2145,12 @@ app.post('/api/password-reset-requests', async (req, res) => {
           sql: 'INSERT INTO password_reset_requests (account_type, account_id, email) VALUES (?, ?, ?)',
           args: [accountType, account.rows[0].id, account.rows[0].email],
         });
+        sendMailSafe('sendMail', {
+          to: PASSWORD_RESET_EMAIL,
+          subject: `Password reset request — ${accountType}`,
+          text: `A ${accountType} account requested a password reset. Review and approve it in the Herald admin dashboard. The registered account email is ${account.rows[0].email}.`,
+          html: `<h2>Password Reset Request</h2><p>A ${accountType} account requested a password reset.</p><p>Review and approve it in the Herald admin dashboard.</p><p>Registered account email: <code>${account.rows[0].email}</code></p>`,
+        });
       }
     }
     res.json({ ok: true, message: 'If an account matches that email, a reset request has been sent to the admin for review.' });
@@ -2559,6 +2567,40 @@ app.post('/api/admin/login', async (req, res) => {
   res.json({ ok: true, name: a.name, role: a.role });
 });
 
+app.put('/api/admin/account', authAdmin, async (req, res) => {
+  const { currentPassword, username, newPassword } = req.body || {};
+  const nextUsername = typeof username === 'string' ? username.trim() : '';
+  if (!currentPassword || (!nextUsername && !newPassword)) {
+    return res.status(400).json({ error: 'Enter your current password and a new username or password.' });
+  }
+  if (nextUsername && !/^[A-Za-z0-9._-]{3,64}$/.test(nextUsername)) {
+    return res.status(400).json({ error: 'Username must be 3–64 characters and use only letters, numbers, dot, underscore, or hyphen.' });
+  }
+  if (newPassword && (typeof newPassword !== 'string' || newPassword.length < 12 || !/[a-z]/.test(newPassword) || !/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword))) {
+    return res.status(400).json({ error: 'New password must be at least 12 characters and include upper- and lower-case letters and a number.' });
+  }
+  try {
+    const current = await db.execute({ sql: 'SELECT * FROM admins WHERE id = ?', args: [req.admin.id] });
+    const admin = current.rows[0];
+    if (!admin || !bcrypt.compareSync(currentPassword, admin.password)) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+    const passwordHash = newPassword ? bcrypt.hashSync(newPassword, 12) : admin.password;
+    const finalUsername = nextUsername || admin.username;
+    await db.execute({
+      sql: 'UPDATE admins SET username = ?, password = ? WHERE id = ?',
+      args: [finalUsername, passwordHash, admin.id],
+    });
+    const updated = { ...admin, username: finalUsername, password: passwordHash };
+    res.cookie('admin_token', signAdmin(updated), { httpOnly: true, sameSite: 'lax' });
+    res.json({ ok: true, username: finalUsername });
+  } catch (err) {
+    if (String(err.message).toLowerCase().includes('unique')) return res.status(409).json({ error: 'That username is already in use.' });
+    console.error('Admin account update failed:', err.message);
+    res.status(500).json({ error: 'Could not update the admin account.' });
+  }
+});
+
 // Approve a student
 // Approve a student
 app.post('/api/admin/students/:id/approve', authAdmin, async (req, res) => {
@@ -2666,10 +2708,10 @@ app.post('/api/admin/password-reset-requests/:id/approve', authAdmin, async (req
     await db.execute({ sql: `UPDATE ${table} SET password = ? WHERE id = ?`, args: [newHash, user.id] });
     try {
       await mailer.sendMail({
-        to: user.email,
+        to: PASSWORD_RESET_EMAIL,
         subject: 'Your Herald Portal password reset was approved',
-        text: `Hello ${user.name}, your password reset request was approved. Your temporary password is: ${temporaryPassword}. Please sign in and change it as soon as possible.`,
-        html: `<h2>Password Reset Approved</h2><p>Hello ${escapeHtml(user.name)},</p><p>Your password reset request was approved by an administrator.</p><p>Temporary password: <code>${temporaryPassword}</code></p><p>Please sign in and change your password as soon as possible.</p>`,
+        text: `A password reset for ${user.name} was approved. Temporary password: ${temporaryPassword}. Provide it to the account holder through a secure channel and have them change it after signing in.`,
+        html: `<h2>Password Reset Approved</h2><p>A password reset for ${escapeHtml(user.name)} was approved.</p><p>Temporary password: <code>${temporaryPassword}</code></p><p>Provide it to the account holder through a secure channel and have them change it after signing in.</p>`,
       });
     } catch (mailError) {
       await db.execute({ sql: `UPDATE ${table} SET password = ? WHERE id = ?`, args: [user.password, user.id] });
@@ -2679,7 +2721,7 @@ app.post('/api/admin/password-reset-requests/:id/approve', authAdmin, async (req
       sql: `UPDATE password_reset_requests SET status = 'approved', resolved_at = CURRENT_TIMESTAMP, resolved_by = ? WHERE id = ?`,
       args: [req.admin.id, request.id],
     });
-    res.json({ ok: true, email: user.email });
+    res.json({ ok: true, email: PASSWORD_RESET_EMAIL });
   } catch (err) {
     console.error('Password reset approval failed:', err.message);
     res.status(502).json({ error: 'Could not complete the reset and email delivery. The request remains pending.' });
@@ -2803,16 +2845,16 @@ app.post('/api/admin/lecturers/:id/reset-password', authAdmin, async (req, res) 
     await db.execute({ sql: 'UPDATE lecturers SET password = ? WHERE id = ?', args: [newHash, req.params.id] });
     try {
       await mailer.sendMail({
-        to: lecturer.email,
+        to: PASSWORD_RESET_EMAIL,
         subject: 'Your Herald Portal lecturer password has been reset',
-        text: `Hello ${lecturer.name}, your lecturer password has been reset by an administrator. Your new password is: ${newPassword}\nStaff No: ${lecturer.staff_no}`,
-        html: `<h2>Password Reset</h2><p>Hello ${lecturer.name},</p><p>An administrator reset your lecturer account password.</p><p>New password: <code>${newPassword}</code></p><p>Staff No: ${lecturer.staff_no}</p>`,
+        text: `The lecturer password for ${lecturer.name} has been reset by an administrator. New password: ${newPassword}\nStaff No: ${lecturer.staff_no}`,
+        html: `<h2>Password Reset</h2><p>The lecturer password for ${lecturer.name} has been reset by an administrator.</p><p>New password: <code>${newPassword}</code></p><p>Staff No: ${lecturer.staff_no}</p>`,
       });
     } catch (mailError) {
       await db.execute({ sql: 'UPDATE lecturers SET password = ? WHERE id = ?', args: [previousHash, req.params.id] });
       throw mailError;
     }
-    res.json({ ok: true, email: lecturer.email });
+    res.json({ ok: true, email: PASSWORD_RESET_EMAIL });
   } catch (err) {
     console.error('Lecturer password reset failed:', err.message);
     res.status(502).json({ error: 'Password reset email could not be sent. The password was not changed. Please try again.' });
@@ -3063,16 +3105,16 @@ app.post('/api/admin/students/:id/reset-password', authAdmin, async (req, res) =
     await db.execute({ sql: 'UPDATE students SET password = ? WHERE id = ?', args: [newHash, req.params.id] });
     try {
       await mailer.sendMail({
-        to: student.email,
+        to: PASSWORD_RESET_EMAIL,
         subject: 'Your Herald Portal password has been reset',
-        text: `Hello ${student.name}, your portal password has been reset by an administrator. Your new password is: ${newPassword}\nReg No: ${student.reg_no}`,
-        html: `<h2>Password Reset</h2><p>Hello ${student.name},</p><p>An administrator reset your account password.</p><p>New password: <code>${newPassword}</code></p><p>Reg No: ${student.reg_no}</p>`,
+        text: `The portal password for ${student.name} has been reset by an administrator. New password: ${newPassword}\nReg No: ${student.reg_no}`,
+        html: `<h2>Password Reset</h2><p>The portal password for ${student.name} has been reset by an administrator.</p><p>New password: <code>${newPassword}</code></p><p>Reg No: ${student.reg_no}</p>`,
       });
     } catch (mailError) {
       await db.execute({ sql: 'UPDATE students SET password = ? WHERE id = ?', args: [previousHash, req.params.id] });
       throw mailError;
     }
-    res.json({ ok: true, email: student.email });
+    res.json({ ok: true, email: PASSWORD_RESET_EMAIL });
   } catch (err) {
     console.error('Student password reset failed:', err.message);
     res.status(502).json({ error: 'Password reset email could not be sent. The password was not changed. Please try again.' });

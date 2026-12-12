@@ -22,7 +22,7 @@ if curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/login.html | gre
   echo ""
   echo "🔑 Credentials:"
   echo "   Student: STU001 / password123"
-  echo "   Admin:   admin  / admin123"
+  echo "   Admin:   use the configured admin credentials"
 else
   echo ""
   echo "❌ SERVER FAILED TO START"

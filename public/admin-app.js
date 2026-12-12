@@ -134,6 +134,18 @@ if ($('#adminName')) {
       location.href = 'admin-login.html';
     });
 
+    $('#adminSecurityBtn')?.addEventListener('click', () => {
+      openModal('Update admin login', [
+        { name: 'currentPassword', label: 'Current password', type: 'password', required: true },
+        { name: 'username', label: 'New username (optional)', placeholder: 'Leave blank to keep current username' },
+        { name: 'newPassword', label: 'New password (optional)', type: 'password', placeholder: '12+ chars, upper/lower case and number' },
+      ], async data => {
+        const result = await api('/api/admin/account', { method: 'PUT', body: data });
+        closeModal();
+        toast(`Admin login updated for ${result.username}.`);
+      });
+    });
+
     $$('.admin-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         $$('.admin-tab').forEach(t => t.classList.remove('active'));
