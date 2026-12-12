@@ -43,15 +43,23 @@ function ScreenShareControl() {
     try {
       await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
     } catch (e) {
-      if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return;
-      setError('Screen sharing could not start. Try an up-to-date Safari or Chrome browser and allow screen capture when prompted.');
+      if (e?.name === 'AbortError') return;
+      if (e?.name === 'NotAllowedError') {
+        setError('Screen capture was denied or is blocked by this browser. Allow screen capture if prompted, then try again.');
+        return;
+      }
+      if (e?.name === 'InvalidStateError') {
+        setError('Tap Share screen again while the classroom is open in the foreground.');
+        return;
+      }
+      setError('Screen sharing could not start. Check browser permissions and try again.');
     }
   };
   return <>
     <button type="button" className="lk-button" onClick={toggleScreenShare} disabled={!supported} aria-pressed={isScreenShareEnabled} title={supported ? 'Share your screen' : 'Screen sharing is not supported by this browser'}>
       {isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}
     </button>
-    {!supported && <span className="classroom-screen-share-hint">Screen sharing is not supported in this browser. Try the latest Safari or Chrome.</span>}
+    {!supported && <span className="classroom-screen-share-hint" role="status">This browser does not support screen sharing in the classroom. Updating may not enable it on a phone. Join from a computer to share your screen.</span>}
     {error && <span className="classroom-screen-share-hint" role="status">{error}</span>}
   </>;
 }
