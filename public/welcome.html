@@ -15,16 +15,24 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
+    "@type": ["EducationalOrganization", "ProfessionalService"],
+    "@id": "https://heraldtrainer.co.ke/#organization",
     "name": "Herald Trainer and Consultant",
     "url": "https://heraldtrainer.co.ke/",
+    "logo": "https://heraldtrainer.co.ke/images/herald-logo.png",
+    "description": "Practical corporate training, professional courses, exam preparation, and consulting in Mombasa, Kenya.",
     "email": "info@heraldtrainer.co.ke",
     "telephone": "+254107004000",
+    "areaServed": "KE",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Mombasa",
       "addressCountry": "KE"
-    }
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "17:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "13:00" }
+    ]
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -34,9 +42,9 @@
   <link rel="stylesheet" href="style.css" />
   <meta property="og:title" content="Herald Trainer and Consultant — Student Portal" />
   <meta property="og:description" content="Skills. Knowledge. Better Futures. Physical classes and online courses in Mombasa, Kenya." />
-  <meta property="og:image" content="https://herald-portal.onrender.com/images/og-image.jpg" />
+  <meta property="og:image" content="https://heraldtrainer.co.ke/images/og-image.jpg" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://herald-portal.onrender.com/" />
+  <meta property="og:url" content="https://heraldtrainer.co.ke/" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
     :root {
