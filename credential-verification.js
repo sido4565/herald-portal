@@ -32,7 +32,7 @@ function setupCredentialVerification({ app, db, getIssuedCredential, renderCrede
     }
   });
 
-  app.get('/verify/:certificateId', (req, res) => res.type('html').send(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate</title><style>html,body{width:100%;height:100%;margin:0;overflow:hidden}#certificate{display:block;width:100%;height:100%;border:0}</style><iframe id="certificate" title="Certificate PDF"></iframe><script>document.getElementById('certificate').src='/verify/'+encodeURIComponent(location.pathname.split('/').pop())+'/certificate.pdf';</script></html>`));
+  app.get('/verify/:certificateId', (req, res) => res.type('html').send(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate</title><style>html,body{width:100%;height:100%;margin:0;overflow:hidden}#certificate{display:none;width:100%;height:100%;border:0}</style><iframe id="certificate" title="Verified certificate PDF"></iframe><script>const pdf=document.getElementById('certificate');fetch('/api/verify/'+encodeURIComponent(location.pathname.split('/').pop())).then(r=>r.json()).then(d=>{if(!d.valid)throw new Error('Certificate not found');pdf.src=d.pdfUrl;pdf.style.display='block';}).catch(()=>{document.title='Certificate unavailable';});</script></html>`));
 }
 
 module.exports = setupCredentialVerification;

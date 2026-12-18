@@ -1672,19 +1672,19 @@ body.dark .contact-item-label { color: #94a3b8; }
 <!-- Stats -->
 <div class="stats" id="statsBar">
   <div class="stat-item">
-    <div class="stat-num" data-target="1200" data-suffix="+">0+</div>
+    <div class="stat-num" data-target="500" data-suffix="+">500+</div>
     <div class="stat-lbl">Students Trained</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num" data-target="50" data-suffix="+">0+</div>
+    <div class="stat-num" data-target="500" data-suffix="+">500+</div>
     <div class="stat-lbl">Courses Offered</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num" data-target="98" data-suffix="%">0%</div>
+    <div class="stat-num" data-target="500" data-suffix="+">500+</div>
     <div class="stat-lbl">Satisfaction Rate</div>
   </div>
   <div class="stat-item">
-    <div class="stat-num" data-target="5" data-suffix="+">0+</div>
+    <div class="stat-num" data-target="500" data-suffix="+">500+</div>
     <div class="stat-lbl">Years of Excellence</div>
   </div>
 </div>
@@ -1984,7 +1984,7 @@ const COURSES = [
   { code: 'SC023', title: 'AI Literacy & Responsible Use', category: 'Short', priority: true, image: 'images/courses/placeholder.svg', fee: 8500, short: 'Build confident, responsible AI habits for work and everyday life.', full: 'A friendly guide to how AI works, where it helps, where it can fail, and how to use it safely and fairly.', duration: '2 to 6 weeks', level: 'Beginner', trainer: 'Ms. Amina T.', features: ['AI concepts without jargon','Spotting errors and deepfakes','Privacy and safe prompting','Bias, fairness, and human judgment','Responsible AI at work and in communities'] },
   { code: 'SC024', title: 'Leadership & Team Management', category: 'Short', priority: true, image: 'images/courses/leadership.jpg', fee: 10500, short: 'Lead with clarity and confidence.', full: 'For supervisors and managers building high-performing teams.', duration: '2 to 6 weeks', level: 'Intermediate', trainer: 'Dr. Otieno M.', features: ['Leadership styles','Feedback','Difficult conversations','Motivation','Conflict resolution'] },
   { code: 'SC025', title: 'Business Communication & Professional Writing', category: 'Short', priority: true, image: 'images/courses/placeholder.svg', fee: 8500, short: 'Communicate with clarity.', full: 'Sharpen your business writing and verbal communication.', duration: '2 to 6 weeks', level: 'Beginner', trainer: 'Ms. Amina T.', features: ['Email writing','Reports','Presentations','Meetings and negotiation','Cross-cultural'] },
-  { code: 'SC026', title: 'Cooperative Management', category: 'Short', priority: true, image: 'images/courses/placeholder.svg', fee: 6500, short: 'Learn the principles of cooperative management and how to run member-owned organizations.', full: 'An introduction to cooperative principles, governance, financial management, and the day-to-day operations of SACCOs and cooperative societies in Kenya.', duration: '4 weeks', level: 'Beginner', trainer: 'Mr. Herald K.', features: ['Cooperative principles and history','SACCO governance and management','Financial records and reporting','Member relations and conflict resolution','Legal framework for cooperatives in Kenya'] },
+  { code: 'SC026', title: 'Cooperative Management', category: 'Short', priority: true, image: 'images/courses/placeholder.svg', fee: 6500, short: 'Understand cooperative principles, governance, and financial management for SACCOs and cooperative societies.', full: 'An introduction to cooperative principles, governance, financial management, and the day-to-day operations of SACCOs and cooperative societies in Kenya.', duration: '4 weeks', level: 'Beginner', trainer: 'Mr. Herald K.', features: ['Cooperative principles and history','SACCO governance and management','Financial records and reporting','Member relations and conflict resolution','Legal framework for cooperatives in Kenya'] },
 
   // --- Existing Certificate Courses ---
   { code: 'BIZ101', title: 'Business Management Fundamentals', category: 'Business', priority: true, image: 'images/courses/business.jpg', fee: 18000, short: 'Master the essentials of running a business.', full: 'Comprehensive business management.', duration: '8 weeks', level: 'Beginner', trainer: 'Mr. Herald K.', features: ['Business structures','Strategic planning','Operations','Finance','Leadership'] },
@@ -2191,7 +2191,10 @@ function openCourseModal(course) {
       <h2>${course.title}</h2>
       <p class="desc">${course.full}</p>
 
-      <h4>What You'll Learn</h4>
+      <h4>Who It's For</h4>
+      <p class="desc" style="margin-bottom:18px;">This ${course.level.toLowerCase()} course is for people who want practical skills they can apply at work, in a business, or in their next career step.</p>
+
+      <h4>What You'll Be Able to Do</h4>
       <ul class="features">
         ${course.features.map(f => `<li>${f}</li>`).join('')}
       </ul>
@@ -2201,11 +2204,12 @@ function openCourseModal(course) {
         <div><div style="font-size:11px; color:#94a3b8; text-transform:uppercase; font-weight:700; letter-spacing:0.06em; margin-bottom:4px;">Level</div><div style="font-weight:700; color:#0b1a33;">${course.level}</div></div>
         <div><div style="font-size:11px; color:#94a3b8; text-transform:uppercase; font-weight:700; letter-spacing:0.06em; margin-bottom:4px;">Trainer</div><div style="font-weight:700; color:#0b1a33;">${course.trainer}</div></div>
         <div><div style="font-size:11px; color:#b8860b; text-transform:uppercase; font-weight:700; letter-spacing:0.06em; margin-bottom:4px;">Course Fee</div><div style="font-weight:800; color:#b8860b; font-size:17px;">KES ${course.fee.toLocaleString()}</div></div>
+        <div><div style="font-size:11px; color:#94a3b8; text-transform:uppercase; font-weight:700; letter-spacing:0.06em; margin-bottom:4px;">Next Start</div><div style="font-weight:700; color:#0b1a33;">5 January 2027</div></div>
       </div>
 
       <div class="modal-footer">
-        <a href="register.html?course=${encodeURIComponent(course.title)}" class="btn-gold">Enroll Now</a>
-        <a href="https://wa.me/254107004000?text=${encodeURIComponent('Hi, I am interested in ' + course.title)}" target="_blank" rel="noopener" class="btn-outline">Ask a Question</a>
+        <a href="https://wa.me/254107004000?text=${encodeURIComponent('Hi, I would like to enroll in ' + course.title + '. Please share the next steps.') }" target="_blank" rel="noopener" class="btn-gold">Enroll via WhatsApp</a>
+        <a href="register.html?course=${encodeURIComponent(course.title)}" class="btn-outline">Use online registration</a>
       </div>
     </div>
   `;
